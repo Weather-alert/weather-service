@@ -3,6 +3,7 @@ package org.acme
 import jakarta.enterprise.context.RequestScoped
 import jakarta.enterprise.inject.Default
 import jakarta.inject.Inject
+import jakarta.ws.rs.DELETE
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.PATCH
 import jakarta.ws.rs.POST
@@ -38,8 +39,20 @@ class WeatherResource {
     @Path("/subscription/{id}")
     fun getSubscription(
         @PathParam("id") id: Int
-    ): SubscriptionInfo?{
-        return subscriptionService.getSubscription(id)
+    ): Response {
+        val subscription = subscriptionService.getSubscription(id)
+
+        return if (subscription == null) {
+            Response.status(Response.Status.NOT_FOUND).build()
+        } else {
+            Response.ok(subscription).build()
+        }
+    }
+
+    @GET
+    @Path("/subscription")
+    fun returnSubscriptions(): List<Int>{
+        return subscriptionService.getSubscriptions()
     }
 
     @POST
@@ -55,7 +68,7 @@ class WeatherResource {
                     .entity("Duplicate of subscription")
                     .build()
             } else {
-                Response.ok("OK").build()
+                Response.ok("Created Subscription $id").build()
             }
         }
     @PATCH
@@ -80,8 +93,21 @@ class WeatherResource {
                     .build()
             } else {
                 Response.status(Response.Status.OK)
-                    .entity("OK")
+                    .entity("Updated subscription $id")
                     .build()
             }
+    }
+    @DELETE
+    @Path("/subscription/{id}")
+    fun deleteSubscription(@PathParam("id") id: Int): Response{
+        return if (subscriptionService.deleteSubscription(id) == null) {
+            Response.status(Response.Status.NOT_FOUND)
+                .entity("Subscription with id doesn't exist")
+                .build()
+        } else {
+            Response.status(Response.Status.OK)
+                .entity("DELETED subscription: ${id}")
+                .build()
+        }
     }
 }

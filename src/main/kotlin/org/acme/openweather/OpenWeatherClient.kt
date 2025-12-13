@@ -1,11 +1,12 @@
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.QueryParam
+import org.acme.openweather.CityInfo
 import org.acme.openweather.CityResponse
 import org.acme.openweather.WeatherResponse
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient
 
-@RegisterRestClient
+@RegisterRestClient(baseUri = "https://api.openweathermap.org")
 interface OpenWeatherClient {
 
     @GET

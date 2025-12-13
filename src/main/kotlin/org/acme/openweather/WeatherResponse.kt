@@ -1,10 +1,5 @@
 package org.acme.openweather
 
-import jakarta.ws.rs.GET
-import jakarta.ws.rs.Path
-import jakarta.ws.rs.QueryParam
-import org.eclipse.microprofile.rest.client.inject.RegisterRestClient
-
 data class WeatherResponse(
     val list: List<ForecastItem>,
     val city: CityInfo
@@ -28,9 +23,4 @@ data class MainInfo(
 data class WeatherInfo(
     val main: String,
     val description: String
-)
-
-data class CityInfo(
-    val name: String,
-    val country: String
 )

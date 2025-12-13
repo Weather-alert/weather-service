@@ -58,8 +58,17 @@ class SubscriptionService {
 
         return true
     }
+    fun deleteSubscription(id: Int): Boolean?{
+        if (subscriptions.remove(id) == null){
+            return null
+        }
+        return true
+    }
     fun getSubscription(id: Int): SubscriptionInfo?{
         return subscriptions.get(id)?.toInfo()
+    }
+    fun getSubscriptions(): List<Int> {
+        return subscriptions.keys.toList()
     }
 
     fun subscriptionCallback(id: Int){
