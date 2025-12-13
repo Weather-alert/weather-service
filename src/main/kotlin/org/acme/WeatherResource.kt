@@ -10,20 +10,20 @@ import jakarta.ws.rs.Path
 import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.Response
-import jdk.jshell.JShell
-import org.acme.subscription.Subscription
+import org.acme.openweather.WeatherResponse
+import org.acme.subscription.SubscriptionInfo
 import org.acme.subscription.SubscriptionService
 
 @RequestScoped
-@Path("/weather")
+@Path("/api/v1/weather")
 class WeatherResource {
 
     @Inject
-    @field: Default
+    @field:Default
     private lateinit var weatherService: WeatherService
 
     @Inject
-    @field: Default
+    @field:Default
     private lateinit var subscriptionService: SubscriptionService
 
     @GET
@@ -31,50 +31,57 @@ class WeatherResource {
     fun fetchWeather(
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
-        ): WeatherResponse{
+        ): WeatherResponse {
         return weatherService.getWeather(lat,lon)
     }
     @GET
     @Path("/subscription/{id}")
     fun getSubscription(
         @PathParam("id") id: Int
-    ): Subscription?{
+    ): SubscriptionInfo?{
         return subscriptionService.getSubscription(id)
     }
 
     @POST
     @Path("/subscription/{id}")
-    fun subscription(
+    fun createSubscription(
         @PathParam("id") id: Int,
-        @QueryParam("time_interval_h") time: Int,
+        @QueryParam("timeIntervalH") time: Int,
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
-        ){
-        subscriptionService.createSubscription(id,time,lat,lon)
-            ?: Response.status(Response.Status.NOT_ACCEPTABLE)
-                .entity("Duplicate of subscription")
-                .build()
-
-        Response.status(Response.Status.OK)
-            .entity("OK")
-            .build()
-    }
+        ): Response {
+            return if (subscriptionService.createSubscription(id, time, lat, lon) == null) {
+                Response.status(Response.Status.NOT_ACCEPTABLE)
+                    .entity("Duplicate of subscription")
+                    .build()
+            } else {
+                Response.ok("OK").build()
+            }
+        }
     @PATCH
     @Path("/subscription/{id}")
     fun updateSubscription(
         @PathParam("id") id: Int,
-        @QueryParam("time_interval_h") time: Int,
+        @QueryParam("timeIntervalH") time: Int,
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
-        @QueryParam("cancel") active: Boolean,
-        ) {
-        subscriptionService.updateSubscription(id, time, lon, lat, active)
-            ?: Response.status(Response.Status.NOT_FOUND)
-                .entity("Subscription with id doesn't exist")
-                .build()
-
-        Response.status(Response.Status.OK)
-            .entity("OK")
-            .build()
+        @QueryParam("active") active: Boolean,
+        ): Response {
+        return if (subscriptionService.updateSubscription(
+                    id,
+                    timeIntervalH = time,
+                    lon = lon,
+                    lat = lat,
+                    active = active
+                ) == null
+            ) {
+                Response.status(Response.Status.NOT_FOUND)
+                    .entity("Subscription with id doesn't exist")
+                    .build()
+            } else {
+                Response.status(Response.Status.OK)
+                    .entity("OK")
+                    .build()
+            }
     }
 }
