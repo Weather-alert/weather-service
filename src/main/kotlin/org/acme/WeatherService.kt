@@ -22,11 +22,10 @@ class WeatherService(
     }
     fun getCity(lat: Float, lon: Float): CityInfo{
         val cityInfo = client.getCityName(lon, lat, apiKey).firstOrNull()
-        return if ( cityInfo == null){
-                return CityInfo("NULL")
-            } else {
-                return cityInfo
-            }
-
+        return if (cityInfo == null){
+            return CityInfo("NULL")
+        } else {
+            return cityInfo
+        }
     }
 }
