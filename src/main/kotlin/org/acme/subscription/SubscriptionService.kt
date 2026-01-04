@@ -18,15 +18,15 @@ class SubscriptionService {
     private lateinit var weatherService: WeatherService
 
     // key: ID, value: Subscription class
-    private val subscriptions = mutableMapOf<Int, Subscription>()
+    private val subscriptions = mutableMapOf<String, Subscription>()
 
-    fun createSubscription(id: Int, timeIntervalH: Int, lat: Float, lon: Float): Boolean?{
+    fun createSubscription(id: String, timeIntervalH: Int, lat: Float, lon: Float): Boolean?{
         // val isoString = "2025-12-11T15:00:00" // received from REST API
 
         if(subscriptions.get(id) != null) {
-
-            print("Subscription :: null")
-            return null // subscription already exists
+            // subscription with this ID already exists
+            println("Subscription :: null")
+            return null
         }
         subscriptions[id] = Subscription(
             weatherService = weatherService,
@@ -37,10 +37,11 @@ class SubscriptionService {
         )
         subscriptions[id]!!.start()
 
+        println("Created Subscription with ${subscriptions[id]?.timeIntervalH} H")
         return true
     }
     fun updateSubscription(
-        id: Int,
+        id: String,
         timeIntervalH: Int? = null,
         lat: Float? = null,
         lon: Float? = null,
@@ -58,20 +59,20 @@ class SubscriptionService {
 
         return true
     }
-    fun deleteSubscription(id: Int): Boolean?{
+    fun deleteSubscription(id: String): Boolean?{
         if (subscriptions.remove(id) == null){
             return null
         }
         return true
     }
-    fun getSubscription(id: Int): SubscriptionInfo?{
+    fun getSubscription(id: String): SubscriptionInfo?{
         return subscriptions.get(id)?.toInfo()
     }
-    fun getSubscriptions(): List<Int> {
+    fun getSubscriptions(): List<String> {
         return subscriptions.keys.toList()
     }
 
-    fun subscriptionCallback(id: Int){
+    fun subscriptionCallback(id: String){
         testApplicationScope.inc()
     }
 

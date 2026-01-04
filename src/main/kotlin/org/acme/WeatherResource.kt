@@ -38,7 +38,7 @@ class WeatherResource {
     @GET
     @Path("/subscription/{id}")
     fun getSubscription(
-        @PathParam("id") id: Int
+        @PathParam("id") id: String
     ): Response {
         val subscription = subscriptionService.getSubscription(id)
 
@@ -51,14 +51,14 @@ class WeatherResource {
 
     @GET
     @Path("/subscription")
-    fun returnSubscriptions(): List<Int>{
+    fun returnSubscriptions(): List<String>{
         return subscriptionService.getSubscriptions()
     }
 
     @POST
     @Path("/subscription/{id}")
     fun createSubscription(
-        @PathParam("id") id: Int,
+        @PathParam("id") id: String,
         @QueryParam("timeIntervalH") time: Int,
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
@@ -74,7 +74,7 @@ class WeatherResource {
     @PATCH
     @Path("/subscription/{id}")
     fun updateSubscription(
-        @PathParam("id") id: Int,
+        @PathParam("id") id: String,
         @QueryParam("timeIntervalH") time: Int,
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
@@ -89,7 +89,7 @@ class WeatherResource {
                 ) == null
             ) {
                 Response.status(Response.Status.NOT_FOUND)
-                    .entity("Subscription with id doesn't exist")
+                    .entity("Subscription with $id doesn't exist")
                     .build()
             } else {
                 Response.status(Response.Status.OK)
@@ -99,7 +99,7 @@ class WeatherResource {
     }
     @DELETE
     @Path("/subscription/{id}")
-    fun deleteSubscription(@PathParam("id") id: Int): Response{
+    fun deleteSubscription(@PathParam("id") id: String): Response{
         return if (subscriptionService.deleteSubscription(id) == null) {
             Response.status(Response.Status.NOT_FOUND)
                 .entity("Subscription with id doesn't exist")
