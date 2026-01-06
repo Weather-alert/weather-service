@@ -19,7 +19,7 @@ class Subscription(
     var timeIntervalH: Int = 5,
 
     @Embedded
-    var latLon: LatLon,
+    var latLon: LatLon = LatLon(),
 
     var nextTrigger: Instant = Instant.now()
 ){
