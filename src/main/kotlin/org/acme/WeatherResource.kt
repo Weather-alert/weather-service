@@ -12,7 +12,6 @@ import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.Response
 import org.acme.openweather.WeatherResponse
-import org.acme.subscription.SubscriptionInfo
 import org.acme.subscription.SubscriptionService
 
 @RequestScoped
@@ -32,8 +31,13 @@ class WeatherResource {
     fun fetchWeather(
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
-        ): WeatherResponse {
-        return weatherService.getWeather(lat,lon)
+        ): Response {
+        val weather = weatherService.getWeather(lat,lon)
+        return if(weather == null){
+            Response.status(Response.Status.NOT_FOUND).entity("Weather couldn't be fetched").build()
+        }else{
+            Response.ok(weather).build()
+        }
     }
     @GET
     @Path("/subscription/{id}")
@@ -62,8 +66,9 @@ class WeatherResource {
         @QueryParam("timeIntervalH") time: Int,
         @QueryParam("lon") lon: Float,
         @QueryParam("lat") lat: Float,
+        @QueryParam("active") active: Boolean,
         ): Response {
-            return if (subscriptionService.createSubscription(id, time, lat, lon) == null) {
+            return if (subscriptionService.createSubscription(id, time, lat, lon, active) == null) {
                 Response.status(Response.Status.NOT_ACCEPTABLE)
                     .entity("Duplicate of subscription")
                     .build()
