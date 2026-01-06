@@ -6,17 +6,10 @@ import jakarta.enterprise.inject.Default
 import jakarta.inject.Inject
 import org.acme.WeatherService
 import org.acme.notificationClient.NotificationService
-import org.acme.test.TestApplicationScope
-import org.eclipse.microprofile.context.ManagedExecutor
-import org.jetbrains.annotations.Async
 import java.time.Instant
 
 @ApplicationScoped
 class SubscriptionService {
-
-    @Inject
-    @field: Default
-    private lateinit var testApplicationScope: TestApplicationScope
 
     @Inject
     @field: Default
@@ -26,24 +19,29 @@ class SubscriptionService {
     @field: Default
     private lateinit var notificationServiceClient: NotificationService
 
-    // key: userId, value: Subscription class
-    private val subscriptions = mutableMapOf<String, Subscription>()
+    @Inject
+    @field: Default
+    private lateinit var subscriptionRepository: SubscriptionRepository
+
 
     fun createSubscription(id: String, timeIntervalH: Int, lat: Float, lon: Float, active: Boolean): Boolean?{
         // val isoString = "2025-12-11T15:00:00" // received from REST API
 
-        if(subscriptions.get(id) != null) {
+        if(subscriptionRepository.get(id) != null) {
             // subscription with this ID already exists
             println("Subscription :: null")
             return null
         }
-        subscriptions[id] = Subscription(
-            timeIntervalH = timeIntervalH,
-            active = active,
-            latLon = LatLon(lat,lon),
+        subscriptionRepository.create(
+            Subscription(
+                userId = id,
+                timeIntervalH = timeIntervalH,
+                active = active,
+                latLon = LatLon(lat,lon),
+            )
         )
 
-        println("Created Subscription with interval: ${subscriptions[id]?.timeIntervalH} H")
+        println("Created Subscription with interval: ${subscriptionRepository.get(id)?.timeIntervalH} H")
         return true
     }
 
@@ -54,51 +52,50 @@ class SubscriptionService {
         lon: Float? = null,
         active: Boolean? = null
     ): Boolean? {
-        val sub = subscriptions[id] ?: return null
+        val sub = subscriptionRepository.get(id) ?: return null
 
         timeIntervalH?.let { sub.timeIntervalH = it }
         lat?.let { lon?.let {
             sub.latLon = LatLon(lat, lon)
         } }
         active?.let { sub.active = it }
+        sub.setNextTrigger()
 
-        subscriptions[id] = sub
+        subscriptionRepository.update(sub)
 
         return true
     }
 
     fun deleteSubscription(id: String): Boolean?{
-        return if(subscriptions.remove(id) == null) null else true
+        return if(subscriptionRepository.delete(id) == false) null else true
     }
 
     fun getSubscription(id: String): SubscriptionInfo?{
-        return subscriptions.get(id)?.toInfo()
+        return subscriptionRepository.get(id)?.toInfo()
     }
 
-    fun getSubscriptions(): List<String> {
-        return subscriptions.keys.toList()
+    fun getSubscriptions(): List<Subscription> {
+        return subscriptionRepository.listAll()
     }
-
-    fun getActive() = subscriptions.filter { sub-> sub.value.active == true }
 
     @Scheduled(every="5s")
     fun tick(){
         println("tick")
-        getActive().forEach { sub->
+        subscriptionRepository.getActiveSubscriptions().forEach { sub->
             val now = Instant.now()
-            if(now.isAfter(sub.value.nextTrigger)){
-                subscriptionCallback(sub.key)
+            if(now.isAfter(sub.nextTrigger)){
+                subscriptionCallback(sub.userId)
             }
 
         }
     }
     fun subscriptionCallback(id: String) {
-        if (subscriptions[id] == null) {
+        if (subscriptionRepository.get(id) == null) {
             println("subscription with id: $id doesn't exist")
             return
         }
 
-        val latLon = subscriptions[id]!!.latLon
+        val latLon = subscriptionRepository.get(id)!!.latLon
         val weather = weatherService.getWeather(latLon.lat, latLon.lon)
         val city = weatherService.getCity(latLon.lat, latLon.lon)
         if(weather == null) {

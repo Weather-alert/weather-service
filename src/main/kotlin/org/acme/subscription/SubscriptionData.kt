@@ -1,34 +1,28 @@
 package org.acme.subscription
 
+import jakarta.persistence.Embedded
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.ws.rs.SeBootstrap
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
+@Entity
+@Table(name="subscriptions")
 class Subscription(
-    active: Boolean,
-    timeIntervalH: Int,
+    @Id
+    val userId: String = "",
+
+    var active: Boolean = false,
+
+    var timeIntervalH: Int = 5,
+
+    @Embedded
     var latLon: LatLon,
+
+    var nextTrigger: Instant = Instant.now()
 ){
-    lateinit var nextTrigger: Instant
-
-    var timeIntervalH: Int = timeIntervalH
-        set(value) {
-            field = value
-            setNextTrigger()
-        }
-    var active: Boolean = active
-        set(value){
-            if( field == true && value == false){
-                setNextTrigger()
-            } else if( field == false && value == true){
-                setNextTrigger()
-            }
-            field = value
-        }
-
-    init {
-        setNextTrigger()
-    }
-
     fun toInfo(): SubscriptionInfo {
         return SubscriptionInfo(
             timeIntervalH = timeIntervalH,
@@ -37,7 +31,7 @@ class Subscription(
         )
     }
 
-    private fun setNextTrigger(){
+    fun setNextTrigger(){
         // TEST CODE
         nextTrigger = Instant.now().plus(timeIntervalH.toLong(), ChronoUnit.SECONDS)
 

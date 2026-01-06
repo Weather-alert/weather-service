@@ -12,6 +12,7 @@ import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.Response
 import org.acme.openweather.WeatherResponse
+import org.acme.subscription.Subscription
 import org.acme.subscription.SubscriptionService
 
 @RequestScoped
@@ -55,7 +56,7 @@ class WeatherResource {
 
     @GET
     @Path("/subscription")
-    fun returnSubscriptions(): List<String>{
+    fun returnSubscriptions(): List<Subscription>{
         return subscriptionService.getSubscriptions()
     }
 

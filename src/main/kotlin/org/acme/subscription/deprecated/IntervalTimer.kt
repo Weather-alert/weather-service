@@ -1,3 +1,5 @@
+package org.acme.subscription.deprecated
+
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,7 +36,7 @@ class IntervalTimer(
                 block()
 
                 // ####### Test code #######################
-                 delay(intervalH.toLong() * 1000)  // repeat every intervalH SECONDS
+                delay(intervalH.toLong() * 1000)  // repeat every intervalH SECONDS
                 // ####### Test code #######################
 
             // delay(intervalH.toLong() * 3600 * 1000)  // repeat every intervalH hours

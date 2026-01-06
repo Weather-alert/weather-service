@@ -1,10 +1,4 @@
-package org.acme.subscription
-
-import IntervalTimer
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import org.acme.WeatherService
+package org.acme.subscription.deprecated
 
 /*
 class Subscription(
@@ -14,7 +8,7 @@ class Subscription(
     var callback: () ->Unit
 ){
     private val scope = createUniqueScope()
-    private val timer = IntervalTimer(scope)
+    private val timer = org.acme.subscription.deprecated.IntervalTimer(scope)
     /*
     private fun parseIsoToLocalDateTime(isoString: String): LocalDateTime {
         // Standard ISO 8601 format
