@@ -4,6 +4,7 @@ import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import jakarta.transaction.Transactional
 import jakarta.ws.rs.SeBootstrap
 import java.time.Instant
 import java.time.temporal.ChronoUnit

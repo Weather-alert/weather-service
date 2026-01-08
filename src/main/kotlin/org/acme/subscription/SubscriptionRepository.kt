@@ -4,6 +4,8 @@ import jakarta.enterprise.context.ApplicationScoped
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.transaction.Transactional
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 @ApplicationScoped
 class SubscriptionRepository {
@@ -25,6 +27,16 @@ class SubscriptionRepository {
     fun delete(userId: String): Boolean {
         val sub = em.find(Subscription::class.java, userId) ?: return false
         em.remove(sub)
+        return true
+    }
+
+    @Transactional
+    fun updateNextTrigger(userId: String): Boolean{
+        val sub = get(userId)
+        if(sub == null){
+            return false
+        }
+        sub.setNextTrigger()
         return true
     }
 

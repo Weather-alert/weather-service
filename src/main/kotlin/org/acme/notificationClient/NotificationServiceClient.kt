@@ -15,7 +15,8 @@ import org.acme.openweather.ForecastItem
 import org.acme.subscription.WeatherNotifyRequest
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient
 
-@RegisterRestClient(baseUri = "http://localhost:8084/api/v1/notification")
+@RegisterRestClient(configKey = "notification-service")
+@Path("/api/v1/notification")
 interface NotificationServiceClient {
 
     @POST

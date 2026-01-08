@@ -85,6 +85,7 @@ class SubscriptionService {
             val now = Instant.now()
             if(now.isAfter(sub.nextTrigger)){
                 subscriptionCallback(sub.userId)
+
             }
 
         }
@@ -99,12 +100,17 @@ class SubscriptionService {
         val weather = weatherService.getWeather(latLon.lat, latLon.lon)
         val city = weatherService.getCity(latLon.lat, latLon.lon)
         if(weather == null) {
-            println("Weather cannot be fetched it is $weather")
+            println("Weather cannot be fetched it is null")
             return
         }
         val req = WeatherNotifyRequest(weather.list.first(), city)
-        notificationServiceClient.notifyUser(id, req)
+        if(notificationServiceClient.notifyUser(id, req) == false) {
+            return
+        }
         println("notified $id")
+
+        if(subscriptionRepository.updateNextTrigger(id) == false)
+            println("faled to update next trigger for $id")
 
     }
 
