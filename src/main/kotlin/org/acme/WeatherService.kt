@@ -1,6 +1,7 @@
 package org.acme
 
 import jakarta.enterprise.context.ApplicationScoped
+import jakarta.enterprise.context.RequestScoped
 import org.acme.openweather.CityInfo
 import org.acme.openweather.CityResponse
 import org.acme.openweather.OpenWeatherClient
@@ -9,7 +10,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient
 import org.eclipse.microprofile.rest.client.inject.RestClient
 
-@ApplicationScoped
+@RequestScoped
 class WeatherService(
     @RestClient
     private val client: OpenWeatherClient,
